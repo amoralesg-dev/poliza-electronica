@@ -1,0 +1,58 @@
+name: CI CD poliza-electronica
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Compilar Angular DEV
+        if: github.ref == 'refs/heads/dev'
+        run: npm run build:dev
+
+      - name: Compilar Angular PROD
+        if: github.ref == 'refs/heads/main'
+        run: npm run build:prod
+
+      - name: Subir build Angular
+        uses: actions/upload-artifact@v4
+        with:
+          name: poliza-electronica-front
+          path: dist/poliza-electronica/browser
+          if-no-files-found: error
+
+  deploy-dev:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: [self-hosted, Windows, X64, frontend, angular, dev]
+
+    steps:
+      - name: Descargar build Angular
+        uses: actions/download-artifact@v4
+        with:
+          name: poliza-electronica-front
+          path: C:\deploy\poliza-electronica
+
+      - name: Copiar nuevo build a IIS
+        shell: cmd
+        run: xcopy C:\deploy\poliza-electronica\* C:\apps-front\poliza-electronica\current\ /E /I /Y
