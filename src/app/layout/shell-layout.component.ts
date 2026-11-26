@@ -75,17 +75,24 @@ export class ShellLayoutComponent implements OnInit {
     this.authService.logout(true);
   }
 
-  private mapCorporateMenusToRassiniItems(menus: CorporateNavigationMenu[]): RassiniMenuItem[] {
-    return menus.map(m => ({
-      code: m.code,
-      label: m.label,
-      icon: m.icon || 'pi pi-circle',
-      routerLink: m.route || undefined,
-      targetType: m.targetType,
-      externalUrl: m.externalUrl || undefined,
-      resolvedUrl: m.resolvedUrl || undefined,
-      openInNewTab: m.openInNewTab,
-      items: m.children && m.children.length > 0 ? this.mapCorporateMenusToRassiniItems(m.children) : undefined
-    }));
+  mapCorporateMenusToRassiniItems(menus: CorporateNavigationMenu[]): RassiniMenuItem[] {
+    const currentApp = environment.applicationCode || 'POLIZA_ELECTRONICA';
+    return menus.map(m => {
+      const appCode = (m as CorporateNavigationMenu & { applicationCode?: string | null }).applicationCode;
+      const isForeignApp = !!(appCode && appCode !== currentApp);
+      const foreignTargetUrl = m.resolvedUrl || m.externalUrl || undefined;
+      const isCrossAppNavigable = isForeignApp && !!foreignTargetUrl;
+      return {
+        code: m.code,
+        label: m.label,
+        icon: m.icon || 'pi pi-circle',
+        routerLink: isForeignApp ? undefined : (m.route || undefined),
+        targetType: isCrossAppNavigable ? 'EXTERNO' : m.targetType,
+        externalUrl: isCrossAppNavigable ? foreignTargetUrl : (isForeignApp ? undefined : (m.externalUrl || undefined)),
+        resolvedUrl: m.resolvedUrl || undefined,
+        openInNewTab: m.openInNewTab,
+        items: m.children && m.children.length > 0 ? this.mapCorporateMenusToRassiniItems(m.children) : undefined
+      };
+    });
   }
 }
