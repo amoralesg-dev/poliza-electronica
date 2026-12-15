@@ -1,4 +1,46 @@
-node_modules/
-dist/
-.angular/
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node & Angular caches
+/node_modules
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!.env.template
+.vscode/.env.local
+*.pem
+*.key
+
+# Logs & Temp
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+
+# IDEs & Editors
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
